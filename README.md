@@ -12,7 +12,7 @@ Projet fil rouge du module DevOps, Mastère MAALSI (CESI Montpellier).
 | --- | --- | --- |
 | Local (Docker Compose) | http://localhost:5173 | http://localhost:3000 |
 | Kubernetes (Minikube) | `minikube service frontend-service` | via le front (`/api`) |
-| Render | https://devops-tasks-board.onrender.com | https://devops-tasks-board-api.onrender.com |
+| Render | https://devops-tasks-board-ah7m.onrender.com | https://devops-tasks-board-api-8xnw.onrender.com |
 
 > Les URLs Render sont celles attribuées par le Blueprint. Le service gratuit de l'API s'endort après 15 minutes sans trafic : le premier appel peut prendre jusqu'à une minute.
 
@@ -237,10 +237,10 @@ Procédure en cas d'expiration :
 
    ```bash
    export DATABASE_URL='postgres://devops:...@dpg-xxxx-a.frankfurt-postgres.render.com/tasksdb'
-   ./infra/db/bootstrap_db.sh https://devops-tasks-board-api.onrender.com
+   ./infra/db/bootstrap_db.sh https://devops-tasks-board-api-8xnw.onrender.com
    ```
 
-5. Vérifier : `https://devops-tasks-board-api.onrender.com/tasks` renvoie les tâches, le front les affiche.
+5. Vérifier : `https://devops-tasks-board-api-8xnw.onrender.com/tasks` renvoie les tâches, le front les affiche.
 
 ## API
 
