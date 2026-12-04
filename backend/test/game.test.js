@@ -35,3 +35,18 @@ describe('Progression idle', () => {
     assert.deepEqual(progressFromTasks([]).nextRank, { rank: 'C', atLevel: 3 });
   });
 });
+
+describe('Détection TLS PostgreSQL', async () => {
+  const { sslFrom } = await import('../src/config.js');
+  it('active TLS pour une URL externe Render', () => {
+    assert.equal(sslFrom('postgres://u:p@dpg-abc-a.frankfurt-postgres.render.com/db'), true);
+  });
+  it('pas de TLS en local, sur Minikube ou en URL interne Render', () => {
+    assert.equal(sslFrom('postgres://devops:devops@db:5432/tasksdb'), false);
+    assert.equal(sslFrom('postgres://u:p@dpg-abc-a/db'), false);
+  });
+  it('DATABASE_SSL force le choix', () => {
+    assert.equal(sslFrom('postgres://u:p@db/x', 'true'), true);
+    assert.equal(sslFrom('postgres://u:p@x.render.com/x', 'false'), false);
+  });
+});
