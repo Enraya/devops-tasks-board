@@ -164,6 +164,7 @@ export default function App() {
 
       <footer className="footer">
         Mini-projet DevOps MAALSI · React, Express, PostgreSQL · Docker, Kubernetes, Render
+        <span className="footer-build"> · build {import.meta.env.VITE_BUILD_COMMIT}</span>
       </footer>
 
       <div className="toast-zone" aria-live="polite">
