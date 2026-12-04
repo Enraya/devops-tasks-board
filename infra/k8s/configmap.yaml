@@ -1,0 +1,16 @@
+# Configuration non sensible, injectée en variables d'environnement.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  labels:
+    app.kubernetes.io/part-of: devops-tasks-board
+data:
+  # Frontend : adresse interne de l'API vers laquelle Nginx relaie /api
+  API_URL: "http://backend-service:3000"
+  # Backend
+  PORT: "3000"
+  # Base de données, hors identifiants (ceux-ci sont dans le Secret)
+  DB_HOST: "postgres-service"
+  DB_PORT: "5432"
+  DB_NAME: "tasksdb"
