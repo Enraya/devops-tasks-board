@@ -1,0 +1,80 @@
+# Pipeline GitLab CI équivalent à .github/workflows/ci.yml
+# (jobs demandés par l'énoncé : lint_backend, test_backend, build_frontend,
+# build_docker_images en option). Le dépôt de référence est sur GitHub :
+# ce fichier sert si le projet est mis en miroir sur GitLab.
+
+stages:
+  - lint
+  - test
+  - build
+  - docker
+
+default:
+  image: node:24-alpine
+
+variables:
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+
+.backend:
+  before_script:
+    - cd backend
+    - npm ci
+  cache:
+    key:
+      files: [backend/package-lock.json]
+    paths: [.npm/]
+
+lint_backend:
+  stage: lint
+  extends: .backend
+  script:
+    - npm run lint
+
+test_backend:
+  stage: test
+  extends: .backend
+  services:
+    - name: postgres:15-alpine
+      alias: postgres
+  variables:
+    POSTGRES_DB: tasksdb
+    POSTGRES_USER: devops
+    POSTGRES_PASSWORD: devops
+    DATABASE_URL: postgres://devops:devops@postgres:5432/tasksdb
+  script:
+    - npm test
+    - npm run db:bootstrap
+    - npm run db:bootstrap
+
+build_frontend:
+  stage: build
+  before_script:
+    - cd frontend
+    - npm ci
+  cache:
+    key:
+      files: [frontend/package-lock.json]
+    paths: [.npm/]
+  script:
+    - npm run lint
+    - npm test
+    - npm run build
+  artifacts:
+    paths:
+      - frontend/dist/
+    expire_in: 1 week
+
+build_docker_images:
+  stage: docker
+  image: docker:27
+  services:
+    - docker:27-dind
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - docker build -t "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA" backend
+    - docker build -t "$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA" frontend
+    - docker push "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA"
+    - docker push "$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA"
