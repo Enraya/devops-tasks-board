@@ -31,6 +31,8 @@ CREATE INDEX IF NOT EXISTS idx_tasks_status  ON tasks(status);
 
 -- ---------------------------------------------------------------------
 -- Données de démonstration
+-- Les tâches ne sont insérées que si la table est vide : rejouer le script
+-- (au redéploiement Render par exemple) ne recrée pas une tâche supprimée.
 -- ---------------------------------------------------------------------
 INSERT INTO projects (name, description) VALUES
   ('Plateforme CI/CD', 'Pipelines GitHub Actions et GitLab CI'),
@@ -56,4 +58,5 @@ FROM (VALUES
   ('Rédiger le README de livraison',       'Cloud Render',     'general',    'basse',   'todo')
 ) AS v(title, project, type, priority, status)
 JOIN projects p ON p.name = v.project
+WHERE NOT EXISTS (SELECT 1 FROM tasks)
 ON CONFLICT (title, project_id) DO NOTHING;
